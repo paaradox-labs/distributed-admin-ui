@@ -33,6 +33,27 @@ export const updateProduct = (product: FormData, id: string) => {
 })
 }
 
+// Client UI on-demand cache invalidation (fire-and-forget).
+// The storefront caches catalog data under the "catalog" tag; this webhook
+// purges it so published/unpublished products show up instantly. When not
+// configured, the storefront falls back to its 60s time-based revalidation.
+export const revalidateClientUI = () => {
+    const clientUIUrl = import.meta.env.VITE_CLIENT_UI_URL
+    const secret = import.meta.env.VITE_REVALIDATE_SECRET
+    if (!clientUIUrl || !secret) return
+    fetch(`${clientUIUrl}/api/revalidate`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "x-revalidate-secret": secret,
+        },
+        body: JSON.stringify({ tags: ["catalog"] }),
+        keepalive: true,
+    }).catch(() => {
+        // Storefront unreachable — its 60s time-based revalidation covers it.
+    })
+}
+
 // Order Service
 export const getCoupons = (queryString: string) => api.get(`${ORDER_SERVICE}/coupons?${queryString}`);
 export const createCoupon = (data: CreateCouponData) => api.post(`${ORDER_SERVICE}/coupons`, data);

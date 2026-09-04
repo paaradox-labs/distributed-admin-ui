@@ -3,7 +3,7 @@ import { Breadcrumb, Button, Descriptions, Drawer, Flex, Form, Image, Space, Spi
 import { Link } from "react-router-dom"
 import ProductsFilter from "./ProductsFilter"
 import { useQuery, keepPreviousData, useMutation, useQueryClient } from "@tanstack/react-query"
-import { createProduct, getProducts, updateProduct } from "../../http/api"
+import { createProduct, getProducts, revalidateClientUI, updateProduct } from "../../http/api"
 import { useEffect, useMemo, useState } from "react"
 import { PER_PAGE } from "../../constants"
 import type { FieldData, Product } from "../../types/types"
@@ -120,6 +120,9 @@ const Products = () => {
             queryClient.invalidateQueries({
                 queryKey: ["products"]
             })
+            // Push the change to the storefront's cache immediately
+            // (published/unpublished products otherwise appear within 60s).
+            revalidateClientUI()
             form.resetFields()
             setDrawerOpen(false)
             return
