@@ -18,6 +18,7 @@ const Orders = () => {
 
     useEffect(() => {
         if(user?.tenant?.id){
+            socket.connect()
             socket.on("order-update", (data) => {
                 // todo: data.event_type = 
                 if((data.event_type === OrderEvents.ORDER_CREATE && data.data.paymentMode === PaymentMode.CASH) || 
@@ -43,6 +44,7 @@ const Orders = () => {
     return () => {
         socket.off("join")
         socket.off("order-update")
+        socket.disconnect()
     }
 },[user?.tenant])
 

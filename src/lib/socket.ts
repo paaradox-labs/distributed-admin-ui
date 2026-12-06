@@ -2,6 +2,8 @@ import { io } from "socket.io-client"
 
 const socket = io(import.meta.env.VITE_SOCKET_SERVICE_URL, {
     path: "/api/ws/socket.io",
+    withCredentials: true,
+    autoConnect: false,
 })
 
 socket.on("connect", () => {
