@@ -160,6 +160,7 @@ const Tenants = () => {
            </Form>
             
             <Table
+                scroll={{ x: "max-content" }}
             columns={columns}
             dataSource={tenants?.data}
             rowKey={"id"}

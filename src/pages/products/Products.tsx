@@ -270,6 +270,7 @@ const Products = () => {
     </ProductsFilter>
     </Form>
      <Table
+                scroll={{ x: "max-content" }}
     columns={columns}
     dataSource={products?.data}
     rowKey={"_id"}

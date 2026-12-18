@@ -6,7 +6,8 @@ const NonAuth = () => {
   const { user } = useAuthStore();
   if (user !== null) {
     const returnTo = new URLSearchParams(location.search).get("returnTo") || "/"
-    return <Navigate to={returnTo} replace={true} />;
+    const safeReturn = returnTo.startsWith("/") && !returnTo.startsWith("//") && !returnTo.includes(String.fromCharCode(92)) && !returnTo.startsWith("/auth") ? returnTo : "/"
+    return <Navigate to={safeReturn} replace={true} />;
   }
 
   return (

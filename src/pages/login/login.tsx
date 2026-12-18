@@ -1,16 +1,5 @@
-import {
-  Alert,
-  Button,
-  Card,
-  Checkbox,
-  Flex,
-  Form,
-  Input,
-  Layout,
-  Space,
-} from "antd";
-import { LockFilled, UserOutlined, LockOutlined } from "@ant-design/icons";
-import Logo from "../../components/icons/Logo";
+import { Alert, Button, Card, Form, Input } from "antd";
+import { UserOutlined, LockOutlined } from "@ant-design/icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Credential } from "../../types/types";
 import { login, logout, self } from "../../http/api";
@@ -49,115 +38,24 @@ const LoginPage = () => {
   });
 
   return (
-    <>
-      <Layout
-        style={{
-          height: "100vh",
-          display: "grid",
-          placeItems: "center",
-        }}
-      >
-        <Space orientation="vertical" align="center" size={`large`}>
-          <Layout.Content
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            <Logo />
-          </Layout.Content>
-          <Card
-            variant="borderless"
-            style={{
-              width: "100%",
-              maxWidth: 300,
-            }}
-            title={
-              <Space
-                style={{
-                  width: "100%",
-                  fontSize: 16,
-                  justifyContent: "center",
-                }}
-              >
-                <LockFilled />
-                Sign in
-              </Space>
-            }
-          >
-            <Form
-              initialValues={{
-                remember: true,
-              }}
-              onFinish={(values) => {
-                mutate({ email: values.username, password: values.password });
-              }}
-            >
-              {isError && (
-                <Alert
-                  style={{
-                    marginBottom: 24,
-                  }}
-                  type="error"
-                  title={error.message}
-                />
-              )}
-              <Form.Item
-                name={`username`}
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter your Username",
-                  },
-                  {
-                    type: "email",
-                    message: "Email is not valid.",
-                  },
-                ]}
-              >
-                <Input prefix={<UserOutlined />} placeholder="Username" />
-              </Form.Item>
-              <Form.Item
-                name={`password`}
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter your Password",
-                  },
-                ]}
-              >
-                <Input.Password
-                  prefix={<LockOutlined />}
-                  placeholder="Password"
-                  autoComplete="current-password"
-                />
-              </Form.Item>
-              <Flex justify="space-between">
-                <Form.Item name={`remember`} valuePropName="checked">
-                  <Checkbox>Remember me</Checkbox>
-                </Form.Item>
-                <a href="" id="login-form-forgot">
-                  Forgot password
-                </a>
-              </Flex>
-              <Form.Item>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  style={{
-                    width: "100%",
-                  }}
-                  loading={isPending}
-                >
-                  Log in
-                </Button>
-              </Form.Item>
-            </Form>
-          </Card>
-        </Space>
-      </Layout>
-    </>
+    <main className="admin-login">
+      <div className="admin-login-inner">
+        <span className="admin-brand">Papa Pizza</span>
+        <Card>
+          <h1>Sign in</h1>
+          <Form layout="vertical" onFinish={(values) => mutate({email: values.email, password: values.password})}>
+            {isError && <Alert style={{marginBottom: 16}} type="error" title={error.message} />}
+            <Form.Item name="email" label="Email" rules={[{required: true, type: "email"}]}>
+              <Input prefix={<UserOutlined />} autoComplete="username" placeholder="you@example.com" />
+            </Form.Item>
+            <Form.Item name="password" label="Password" rules={[{required: true}]}>
+              <Input.Password prefix={<LockOutlined />} autoComplete="current-password" placeholder="Password" />
+            </Form.Item>
+            <Button type="primary" htmlType="submit" block loading={isPending}>Log in</Button>
+          </Form>
+        </Card>
+      </div>
+    </main>
   );
 };
 

@@ -1,8 +1,19 @@
-#login-form-forgot {
-  padding-top: 8px;
-  font-size: 12px;
-}
-
-.logo{
-  padding: 20px 30px;
-}
+body { margin: 0; background: #f8f5ef; }
+.admin-brand { color: #a63323; font: italic 900 1.85rem/1 Georgia, serif; letter-spacing: -.06em; }
+.admin-brand:hover { color: #8c2d20; }
+.admin-shell { min-height: 100dvh; }
+.admin-sidebar { border-right: 1px solid #e7e0d5; }
+.admin-sidebar .ant-menu, .admin-drawer .ant-menu { border-inline-end: 0 !important; padding-inline: 8px; }
+.admin-nav-brand { display: block; padding: 25px 22px; }
+.admin-column { min-width: 0; }
+.admin-header { display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #e7e0d5; }
+.admin-content { min-width: 0; padding: clamp(16px, 3vw, 36px); width: 100%; max-width: 1440px; margin-inline: auto; }
+.admin-content > * { min-width: 0; }
+.admin-login { min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
+.admin-login-inner { width: min(100%, 400px); }
+.admin-login-inner > .admin-brand { display: block; text-align: center; margin-bottom: 24px; }
+.admin-login h1, .admin-home h1 { letter-spacing: -.05em; margin: 0 0 8px; }
+.admin-home .ant-card { height: 100%; }
+.admin-home { max-width: 960px; }
+.admin-home .ant-row { margin-top: 24px; }
+@media (max-width: 600px) { .admin-header { padding-inline: 14px; } }

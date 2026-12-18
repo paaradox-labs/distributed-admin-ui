@@ -1,4 +1,4 @@
-import { Breadcrumb, Button, Descriptions, Flex, Grid, message, Space, Table, Tag, Typography } from 'antd';
+import { Alert, Breadcrumb, Button, Descriptions, Flex, Grid, message, Space, Table, Tag, Typography } from 'antd';
 import { RightOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -16,46 +16,37 @@ const Orders = () => {
 
     const [messageApi, contextHolder] = message.useMessage()
 
+    const tenantId = user?.tenant?.id;
     useEffect(() => {
-        if(user?.tenant?.id){
-            socket.connect()
-            socket.on("order-update", (data) => {
-                // todo: data.event_type = 
-                if((data.event_type === OrderEvents.ORDER_CREATE && data.data.paymentMode === PaymentMode.CASH) || 
-                    data.event_type === OrderEvents.PAYMENT_STATUS_UPDATE && data.data.paymentStatus === PaymentStatus.PAID && 
-                    data.data.paymentMode === PaymentMode.CARD){
-                    queryClient.setQueryData(["orders"], (old: Order[]) => [data.data, ...old])
-                    
-                    messageApi.open({
-                        type: "success",
-                        content: "New Order Received."
-                    })
-                }
-                console.log("Data received: ", data);
-            })
-            socket.on("join",(data) => {
-                console.log("User joined in:", data.roomId);
-            })
-            socket.emit("join", {
-            tenantId: user.tenant.id
-            } )
-    }      
-    
-    return () => {
-        socket.off("join")
-        socket.off("order-update")
-        socket.disconnect()
-    }
-},[user?.tenant])
+        if (!tenantId) return;
+        const join = () => socket.emit("join", { tenantId });
+        const refresh = (event: { event_type: OrderEvents; data: Order }) => {
+            void queryClient.invalidateQueries({ queryKey: ["orders", tenantId] });
+            if (
+                (event.event_type === OrderEvents.ORDER_CREATE && event.data.paymentMode === PaymentMode.CASH) ||
+                (event.event_type === OrderEvents.PAYMENT_STATUS_UPDATE &&
+                 event.data.paymentStatus === PaymentStatus.PAID && event.data.paymentMode === PaymentMode.CARD)
+            ) void messageApi.success("New order received.");
+        };
+        socket.on("connect", join);
+        socket.on("order-update", refresh);
+        if (socket.connected) join();
+        else socket.connect();
+        return () => {
+            socket.off("connect", join);
+            socket.off("order-update", refresh);
+            socket.disconnect();
+        };
+    }, [tenantId, messageApi, queryClient]);
 
     const screens = Grid.useBreakpoint();
     const isMobile = !screens.md;
-
-    const { data: orders } = useQuery({
-        queryKey: ['orders', user?.tenant?.id],
+    const { data: orders, isFetching, isError, refetch } = useQuery({
+        queryKey: ["orders", tenantId],
         queryFn: () => {
-            const queryString = new URLSearchParams({ tenantId: String(user?.tenant?.id)}).toString();
-            return getOrders(queryString).then((res) => res.data);
+            const params = new URLSearchParams();
+            if (tenantId) params.set("tenantId", String(tenantId));
+            return getOrders(params.toString()).then(res => res.data);
         },
     });
 
@@ -164,7 +155,10 @@ const Orders = () => {
                 />
             </Flex>
 
+            {isError && <Alert type="error" title="Orders could not load" action={<Button onClick={() => void refetch()}>Retry</Button>} />}
             <Table
+                loading={isFetching}
+                scroll={{ x: "max-content" }}
                 columns={columns}
                 rowKey={'_id'}
                 dataSource={orders}

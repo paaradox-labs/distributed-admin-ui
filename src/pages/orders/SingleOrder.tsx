@@ -1,4 +1,4 @@
-import { Avatar, Breadcrumb, Card, Col, Flex, Grid, List, Row, Select, Space, Tag, Typography } from 'antd';
+import { Alert, Button, Spin, Avatar, Breadcrumb, Card, Col, Flex, Grid, List, Row, Select, Space, Tag, Typography } from 'antd';
 import { RightOutlined } from '@ant-design/icons';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -38,7 +38,7 @@ const SingleOrder = () => {
     const params = useParams()
     const orderId = params.orderId; 
 
-    const {data: order} = useQuery<Order>({
+    const { data: order, isPending, isError, refetch } = useQuery<Order>({
         queryKey: ["order", orderId],
         queryFn: () => {
             const queryString = new URLSearchParams({
@@ -50,19 +50,19 @@ const SingleOrder = () => {
     
     const queryClient = useQueryClient();
 
-    const { mutate } = useMutation({
+    const { mutate, isPending: isSaving, isError: saveFailed } = useMutation({
         mutationKey: ['order', orderId],
         mutationFn: async (status: OrderStatus) => {
             return changeStatus(orderId as string, { status }).then((res) => res.data);
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['order', orderId] });
+            void queryClient.invalidateQueries({ queryKey: ['orders'] });
+            return queryClient.invalidateQueries({ queryKey: ['order', orderId] });
         },
     });
 
-    if(!order){
-        return null
-    }
+    if (isPending) return <Spin aria-label="Loading order" />;
+    if (isError || !order) return <Alert type="error" title="Order could not load" action={<Button onClick={() => void refetch()}>Retry</Button>} />;
 
     const handleStatusChange = (status: OrderStatus) => {
         mutate(status);
@@ -83,7 +83,9 @@ const SingleOrder = () => {
 <Space wrap>
                      <Typography.Text>Change Order Status</Typography.Text>
                     <Select
-                        defaultValue={order.orderStatus}
+                        value={order.orderStatus}
+                        disabled={isSaving}
+                        loading={isSaving}
                         style={{
                             width: 150,
                         }}
@@ -93,6 +95,7 @@ const SingleOrder = () => {
                 </Space>
             </Flex>
 
+            {saveFailed && <Alert type="error" title="Status update failed. Please try again." />}
             <Row gutter={[24, 24]}>
                 <Col xs={24} lg={14}>
                     <Card

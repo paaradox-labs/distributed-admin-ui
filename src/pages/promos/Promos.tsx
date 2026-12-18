@@ -154,6 +154,7 @@ const Promos = () => {
                 </Form>
 
                 <Table
+                scroll={{ x: "max-content" }}
                     columns={columns}
                     dataSource={coupons?.data}
                     rowKey={"_id"}

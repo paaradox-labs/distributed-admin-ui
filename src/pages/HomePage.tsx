@@ -1,151 +1,26 @@
-import Title from "antd/es/typography/Title";
-import Text from "antd/es/typography/Text";
+import { Card, Col, Row, Typography } from "antd";
+import { Link } from "react-router-dom";
 import { useAuthStore } from "../store";
-import type { ComponentType } from "react";
-import { Button, Card, Col, List, Row, Skeleton, Space, Statistic, Tag } from "antd";
-import Icon from "@ant-design/icons";
-import { Link, Navigate } from "react-router-dom";
-import BasketIcon from "../components/icons/BasketIcon";
-import BarChartIcon from "../components/icons/BarChart";
 
-const list = [
-    {
-        OrderSummary: 'Peperoni, Margarita ...',
-        address: 'Bandra, Mumbai',
-        amount: 1200,
-        status: 'preparing',
-        loading: false,
-    },
-    {
-        OrderSummary: 'Paneer, Chicken BBQ ...',
-        address: 'Balurghat, West bengal',
-        amount: 2000,
-        status: 'on the way',
-        loading: false,
-    },
-    {
-        OrderSummary: 'Paneer, Chicken BBQ ...',
-        address: 'Balurghat, West bengal',
-        amount: 2000,
-        status: 'on the way',
-        loading: false,
-    },
-    {
-        OrderSummary: 'Paneer, Chicken BBQ ...',
-        address: 'Balurghat, West bengal',
-        amount: 2000,
-        status: 'on the way',
-        loading: false,
-    },
-    {
-        OrderSummary: 'Paneer, Chicken BBQ ...',
-        address: 'Balurghat, West bengal',
-        amount: 2000,
-        status: 'on the way',
-        loading: false,
-    },
-    {
-        OrderSummary: 'Paneer, Chicken BBQ ...',
-        address: 'Balurghat, West bengal',
-        amount: 2000,
-        status: 'on the way',
-        loading: false,
-    },
+const sections = [
+  { title: "Orders", path: "/orders", detail: "Review orders and update delivery status." },
+  { title: "Products", path: "/products", detail: "Update menu items, prices, and availability." },
+  { title: "Promos", path: "/promos", detail: "Manage discounts and coupon codes." },
+  { title: "Restaurants", path: "/restaurants", detail: "Manage your restaurant locations.", admin: true },
+  { title: "Users", path: "/users", detail: "Manage staff accounts.", admin: true },
 ];
 
-interface CardTitleProps {
-    title: string;
-    PrefixIcon: ComponentType<unknown>;
+export default function HomePage() {
+  const user = useAuthStore(state => state.user);
+  if (!user) return null;
+  return <section className="admin-home">
+    <Typography.Title level={1}>Welcome, {user.firstName}.</Typography.Title>
+    <Typography.Text type="secondary">Manage your Papa Pizza storefront.</Typography.Text>
+    <Row gutter={[16,16]}>{sections.filter(item => !item.admin || user.role === "admin").map(item =>
+      <Col xs={24} sm={12} xl={8} key={item.path}>
+        <Card title={<Link to={item.path}>{item.title}</Link>}>
+          <Typography.Text type="secondary">{item.detail}</Typography.Text>
+        </Card>
+      </Col>)}</Row>
+  </section>;
 }
-
-const CardTitle = ({ title, PrefixIcon }: CardTitleProps) => {
-    return (
-        <Space>
-            <Icon component={PrefixIcon} />
-            {title}
-        </Space>
-    );
-};
-
-
-function HomePage() {
-
-  const { user } = useAuthStore();
-
-  if(user === null){
-     return <Navigate to={`/auth/login`} replace={true} />;
-  }
-    
-  return (
-     <div>
-            <Title level={4}>Welcome, {user.firstName} 😀</Title>
-            <Row gutter={[16, 16]}>
-                <Col xs={24} lg={12}>
-                    <Row gutter={[16, 16]}>
-                        <Col xs={12}>
-                            <Card variant={`borderless`}>
-                                <Statistic title="Total orders" value={52} />
-                            </Card>
-                        </Col>
-                        <Col xs={12}>
-                            <Card variant={`borderless`}>
-                                <Statistic
-                                    title="Total sale"
-                                    value={70000}
-                                    precision={2}
-                                    prefix="₹"
-                                />
-                            </Card>
-                        </Col>
-                        <Col xs={24}>
-                        
-                            <Card
-                                title={<CardTitle title="Sales" PrefixIcon={BarChartIcon} />}
-                                variant={`borderless`}></Card>
-                        </Col>
-                    </Row>
-                </Col>
-                <Col xs={24} lg={12}>
-                    <Card
-                        variant={`borderless`}
-                        title={<CardTitle title="Recent orders" PrefixIcon={BasketIcon} />}>
-                        <List
-                            className="demo-loadmore-list"
-                            loading={false}
-                            itemLayout="horizontal"
-                            loadMore={true}
-                            dataSource={list}
-                            renderItem={(item) => (
-                                <List.Item>
-                                    <Skeleton avatar title={false} loading={item.loading} active>
-                                        <List.Item.Meta
-                                            title={
-                                                <a href="https://ant.design">{item.OrderSummary}</a>
-                                            }
-                                            description={item.address}
-                                        />
-                                        <Row style={{ flex: 1 }} justify="space-between">
-                                            <Col>
-                                                <Text strong>₹{item.amount}</Text>
-                                            </Col>
-                                            <Col>
-                                                <Tag color="volcano">{item.status}</Tag>
-                                            </Col>
-                                        </Row>
-                                    </Skeleton>
-                                </List.Item>
-                            )}
-                        />
-                        <div style={{ marginTop: 20 }}>
-                            <Button type="link">
-                                <Link to="/orders">See all orders</Link>
-                            </Button>
-                        </div>
-                    </Card>
-                </Col>
-            </Row>
-        </div>
-  )
-}
-
-export default HomePage;

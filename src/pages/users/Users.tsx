@@ -202,6 +202,7 @@ const Users = () => {
     </Form>
     
     <Table
+                scroll={{ x: "max-content" }}
     columns={columns}
     dataSource={users?.data}
     rowKey={"id"}

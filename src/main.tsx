@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./index.css";
 import "antd/dist/reset.css";
+import "./index.css";
 import { RouterProvider } from "react-router-dom";
 import { router } from "./router";
 import { ConfigProvider } from "antd";
@@ -22,8 +22,21 @@ createRoot(document.getElementById("root")!).render(
       <ConfigProvider
         theme={{
           token: {
-            colorPrimary: "#F65F42",
-            colorLink: "#F65F42",
+            colorPrimary: "#a63323",
+            colorLink: "#943323",
+            colorBgLayout: "#f8f5ef",
+            colorBgContainer: "#fffdf8",
+            colorBorder: "#e7e0d5",
+            colorBorderSecondary: "#e7e0d5",
+            colorText: "#25221e",
+            borderRadius: 9,
+            controlHeight: 36,
+            fontFamily: "system-ui, -apple-system, sans-serif",
+          },
+          components: {
+            Layout: { headerBg: "#fffdf8", siderBg: "#fffdf8" },
+            Menu: { itemSelectedBg: "#f6e8df", itemSelectedColor: "#943323" },
+            Table: { headerBg: "#f2ede4" },
           },
         }}
       >
