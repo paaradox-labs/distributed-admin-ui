@@ -11,7 +11,7 @@ const getSelf = async () => {
 };
 
 const Root = () => {
-  const { setUser } = useAuthStore();
+  const { user, setUser } = useAuthStore();
 
   const { data, isLoading } = useQuery({
     queryKey: ["self"],
@@ -35,8 +35,8 @@ const Root = () => {
     }
   }, [data, setUser]);
 
-  if (isLoading) {
-    return <div>Loading...</div>;
+  if (isLoading || (data && !user)) {
+    return null;
   }
 
   return <Outlet />;
